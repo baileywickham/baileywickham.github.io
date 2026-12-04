@@ -1,34 +1,48 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="tufte.css"/>
 <title>Bailey</title>
+<style>
+/* The bed spans the whole viewport, so the page column moves from body to .wrap. */
+html,body{overflow-x:hidden}
+body{width:auto;max-width:none;padding:0;margin:0;min-height:100svh;display:flex;flex-direction:column}
+.wrap{flex:1;width:87.5%;max-width:1400px;margin:0 auto;padding-left:12.5%}
+:root{--fg:#111;--rule:rgba(17,17,17,.12);--accent:#b33a2b;--bed:clamp(150px,24svh,230px)}
+@media (prefers-color-scheme:dark){:root{--fg:#ddd;--rule:rgba(221,221,221,.12);--accent:#d4553f}}
+.bed{flex-shrink:0;display:block;width:100%;max-height:var(--bed);min-height:130px;overflow:visible}
+.bed .curve{fill:none;stroke:var(--fg);stroke-width:1.1;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.bed .axis{stroke:var(--rule);stroke-width:1;vector-effect:non-scaling-stroke}
+.bed .sing{fill:var(--accent)}
+</style>
 </head>
 
 <body>
+<div class="wrap">
 
 <h1>About Me</h1>
 <p class=subtitle>  </p>
 <section>
-    <p>Hello, my name is <b>Bailey Wickham</b> I love travel, adventure, music, and learning. Also Mathematics and Computer Science. </p>
+    <p>Hello, my name is <b>Bailey Wickham</b>. I love travel, adventure, music, and learning. Also Mathematics and Computer Science. </p>
 
     <p>
     <span class="marginnote">
         <b>Email</b>:</br><a href="mailto:b@baileywickham.com">b@baileywickham.com</a></br>
         <b>Github</b>:</br> <a href="https://github.com/baileywickham">baileywickham</a></br>
-        <b>Linkedin</b>:</br><a href="https://www.linkedin.com/in/bailey-w-10b01a345/">here</a></br>
+        <!-- <b>Linkedin</b>:</br><a href="https://www.linkedin.com/in/bailey-w-10b01a345/">here</a></br> -->
     </span>
     </p>
     <p>
-    Currently I'm a founder of <a href="https://klausai.com/">Klaus</a> (YC W26). We offer secure OpenClaw hosting in the cloud, batteries included!
-
+    I'm currently an MTS at <a href="https://hone.com/">Hone</a>, and <a href="https://hone.com/careers/">we are hiring</a>.
     </p>
     <p>
         I studied non-commutative algebra (central simple algebras, generalized quaternions) and category theory through the Frost undergraduate research
-        program under Dr. Eric Brussel. I'm interested generally in in Algebraic Geometry.
+        program under Dr. Eric Brussel. I'm interested generally in Algebraic Geometry.
     </p>
     <p>
-    Previously I was the first employee at <a href="https://www.console.com/">Console</a> and worked on pretty much everything.</p>
+    Previously I was the founder of <a href="https://klausai.com/">Klaus</a>, working on consumer agent infrastructure, and the first engineer at <a href="https://www.console.com/">Console</a>.
     </p>
 
     <p>
@@ -38,6 +52,37 @@
     <p>This site uses <a href="https://edwardtufte.github.io/tufte-css/">tufte.css</a> for styling.</p>
 </section>
 
+</div>
+<svg class="bed" id="bed" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Six plots of y squared equals x cubed minus 3x plus c, for c from minus 3 to 2"></svg>
+<script>
+(function(){
+  // Each frame plots x in [-R,R]; the strip shows y from TOP down to BOT so the lower lobes run off the page.
+  const NS='http://www.w3.org/2000/svg',R=2.6,GAP=0.9,W=2*R+GAP,TOP=2.7,BOT=-2.0,N=200;
+  const svg=document.getElementById('bed');
+  let lo=Infinity,hi=-Infinity;
+  const axis=document.createElementNS(NS,'path');axis.setAttribute('class','axis');axis.setAttribute('d','M-1000 0H1000');svg.append(axis);
+  const sing={'-2':-1,'2':1};
+  for(let k=0;k<6;k++){
+    const c=k-3,ox=k*W+R;
+    const f=(x,y)=>y*y-(x*x*x-3*x+c);
+    const h=2*R/N,g=[];
+    for(let i=0;i<=N;i++){g[i]=[];for(let j=0;j<=N;j++)g[i][j]=f(-R+i*h,-R+j*h);}
+    let d='';
+    const P=(i,j)=>[-R+i*h,-R+j*h];
+    for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+      const q=[P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)],v=[g[i][j],g[i+1][j],g[i+1][j+1],g[i][j+1]],pts=[];
+      for(let e=0;e<4;e++){const a=v[e],b=v[(e+1)%4];if((a<0)!==(b<0)){const t=a/(a-b),A=q[e],B=q[(e+1)%4];pts.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t]);}}
+      for(let e=0;e+1<pts.length;e+=2){for(const q of [pts[e],pts[e+1]])if(q[1]>=BOT&&q[1]<=TOP){lo=Math.min(lo,ox+q[0]);hi=Math.max(hi,ox+q[0]);}d+='M'+(ox+pts[e][0]).toFixed(3)+' '+(-pts[e][1]).toFixed(3)+'L'+(ox+pts[e+1][0]).toFixed(3)+' '+(-pts[e+1][1]).toFixed(3);}
+    }
+    const p=document.createElementNS(NS,'path');p.setAttribute('class','curve');p.setAttribute('d',d);svg.append(p);
+    if(sing[c]!==undefined){const s=document.createElementNS(NS,'circle');s.setAttribute('class','sing');s.setAttribute('cx',ox+sing[c]);s.setAttribute('cy',0);s.setAttribute('r',0.09);svg.append(s);}
+  }
+  // Frame the drawn ink, not the frames, so the strip sits centered on the page.
+  const pad=0.6,vw=hi-lo+2*pad;
+  svg.setAttribute('viewBox',(lo-pad)+' '+(-TOP)+' '+vw+' '+(TOP-BOT));
+  svg.style.aspectRatio=vw+' / '+(TOP-BOT);
+})();
+</script>
 </body>
 
 </html>
